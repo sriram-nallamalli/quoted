@@ -112,9 +112,13 @@ export function withDirectFallback(realFetch) {
 // most two calls in flight, and wait and retry when it answers 429. Its 429
 // answer carries no CORS header, so in a browser it shows up as a failed
 // fetch rather than a 429: both are retried.
+// Calls also start at least 2.1 seconds apart (under 30 a minute), since
+// bursts get refused even when the minute's total is fine.
 const GT_SLOTS = 2;
+const GT_GAP_MS = 2100;
 const RETRY_MS = [3000, 8000, 15000];
 let gtActive = 0;
+let gtNext = 0;
 const gtQueue = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -141,13 +145,16 @@ async function remember(target, r) {
   try { s.setItem(`gt:${target}`, JSON.stringify({ at: Date.now(), body: await r.clone().text() })); } catch {}
 }
 
-export async function gtFetch(realFetch, target, opts, { retryMs = RETRY_MS, wait = sleep } = {}) {
+export async function gtFetch(realFetch, target, opts, { retryMs = RETRY_MS, wait = sleep, gapMs = GT_GAP_MS } = {}) {
   const hit = cached(target);
   if (hit) return hit;
   if (gtActive >= GT_SLOTS) await new Promise((r) => gtQueue.push(r));
   gtActive++;
   try {
     for (let i = 0; ; i++) {
+      const at = Math.max(Date.now(), gtNext);
+      gtNext = at + gapMs;
+      if (at > Date.now()) await wait(at - Date.now());
       let r;
       try {
         r = await realFetch(target, opts);

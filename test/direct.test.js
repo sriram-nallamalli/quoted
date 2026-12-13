@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { directRequest, tokenToSupply, holdingsToTokenAccounts, withDirectFallback } from "../src/direct.js";
+import { directRequest, tokenToSupply, holdingsToTokenAccounts, withDirectFallback, gtFetch } from "../src/direct.js";
 
 test("on-chain Coingecko calls map to GeckoTerminal", () => {
   const [url] = directRequest("/api/cg?path=onchain%2Fnetworks%2Fsolana%2Ftokens%2Fmulti%2FA%2CB&include=top_pools");
@@ -37,7 +37,7 @@ test("gtFetch retries a 429 and returns the next answer", async () => {
   const { gtFetch } = await import("../src/direct.js");
   let calls = 0;
   const fake = async () => ({ status: ++calls < 3 ? 429 : 200 });
-  const r = await gtFetch(fake, "https://api.geckoterminal.com/api/v2/x", {}, { retryMs: [1, 1, 1], wait: async () => {} });
+  const r = await gtFetch(fake, "https://api.geckoterminal.com/api/v2/x", {}, { retryMs: [1, 1, 1], wait: async () => {}, gapMs: 0 });
   assert.equal(r.status, 200);
   assert.equal(calls, 3);
 });
@@ -46,7 +46,7 @@ test("gtFetch gives up after its retries", async () => {
   const { gtFetch } = await import("../src/direct.js");
   let calls = 0;
   const fake = async () => { calls++; return { status: 429 }; };
-  const r = await gtFetch(fake, "https://api.geckoterminal.com/api/v2/x", {}, { retryMs: [1, 1], wait: async () => {} });
+  const r = await gtFetch(fake, "https://api.geckoterminal.com/api/v2/x", {}, { retryMs: [1, 1], wait: async () => {}, gapMs: 0 });
   assert.equal(r.status, 429);
   assert.equal(calls, 3);
 });
@@ -54,7 +54,7 @@ test("gtFetch retries a fetch that throws, as a 429 without CORS does", async ()
   const { gtFetch } = await import("../src/direct.js");
   let calls = 0;
   const fake = async () => { if (++calls < 2) throw new TypeError("Failed to fetch"); return { status: 200 }; };
-  const r = await gtFetch(fake, "https://api.geckoterminal.com/api/v2/x", {}, { retryMs: [1, 1], wait: async () => {} });
+  const r = await gtFetch(fake, "https://api.geckoterminal.com/api/v2/x", {}, { retryMs: [1, 1], wait: async () => {}, gapMs: 0 });
   assert.equal(r.status, 200);
   assert.equal(calls, 2);
 });
@@ -65,8 +65,8 @@ test("gtFetch serves a repeat call from this browser's session cache", async () 
   let calls = 0;
   const fake = async () => { calls++; return new Response('{"ok":1}', { status: 200 }); };
   const url = "https://api.geckoterminal.com/api/v2/cache-test";
-  await gtFetch(fake, url, {});
-  const r = await gtFetch(fake, url, {});
+  await gtFetch(fake, url, {}, { gapMs: 0 });
+  const r = await gtFetch(fake, url, {}, { gapMs: 0 });
   assert.equal(calls, 1);
   assert.deepEqual(await r.json(), { ok: 1 });
   delete globalThis.sessionStorage;
@@ -102,4 +102,13 @@ test("token supply comes from Jupiter's token search", () => {
   assert.equal(ok.result.value.uiAmountString, "1234.5");
   assert.ok(tokenToSupply([{ id: "Other", totalSupply: 1 }], "M").error);
   assert.ok(holdingsToTokenAccounts({}, null).result.value.length === 0);
+});
+
+test("GeckoTerminal calls are spaced out", async () => {
+  const waits = [];
+  const fake = async () => new Response("{}", { status: 200 });
+  const opts = { wait: async (ms) => { waits.push(ms); }, gapMs: 5000 };
+  await gtFetch(fake, "https://api.geckoterminal.com/api/v2/space-a", {}, opts);
+  await gtFetch(fake, "https://api.geckoterminal.com/api/v2/space-b", {}, opts);
+  assert.ok(waits.some((ms) => ms > 4000), `expected a wait near 5000ms, got ${waits}`);
 });
