@@ -112,10 +112,10 @@ export function withDirectFallback(realFetch) {
 // most two calls in flight, and wait and retry when it answers 429. Its 429
 // answer carries no CORS header, so in a browser it shows up as a failed
 // fetch rather than a 429: both are retried.
-// Calls also start at least 2.1 seconds apart (under 30 a minute), since
-// bursts get refused even when the minute's total is fine.
+// Calls also start at least 6 seconds apart: in practice the free API refuses
+// a visitor after about five quick calls, then lets them back in.
 const GT_SLOTS = 2;
-const GT_GAP_MS = 2100;
+const GT_GAP_MS = 6100;
 const RETRY_MS = [3000, 8000, 15000];
 let gtActive = 0;
 let gtNext = 0;
