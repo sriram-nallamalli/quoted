@@ -1,0 +1,14 @@
+{ "slot": 300000001, "blockTime": 1797000060,
+  "meta": { "err": null, "fee": 5000,
+    "preBalances": [2000000000, 2039280, 2039280, 1],
+    "postBalances": [1999995000, 2039280, 2039280, 1],
+    "preTokenBalances": [
+      { "accountIndex": 1, "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "owner": "FdRkXQWdw6yFXqaUqq1kY5GHmSXJr6BCqDygc7Cm8PYB", "uiTokenAmount": { "amount": "50000000", "decimals": 6 } },
+      { "accountIndex": 2, "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "owner": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU", "uiTokenAmount": { "amount": "3000000", "decimals": 6 } } ],
+    "postTokenBalances": [
+      { "accountIndex": 1, "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "owner": "FdRkXQWdw6yFXqaUqq1kY5GHmSXJr6BCqDygc7Cm8PYB", "uiTokenAmount": { "amount": "34999999", "decimals": 6 } },
+      { "accountIndex": 2, "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "owner": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU", "uiTokenAmount": { "amount": "18000001", "decimals": 6 } } ] },
+  "transaction": { "signatures": ["3kVhGJdw8sBa9RyHwBNM2M5ZbdLzN6sdoT5aQqB1oQbG6iDYKuW5Hb4AB8uy4Z2tqNQs3XtPpXGxNjvAgHXQFz6m"],
+    "message": { "accountKeys": [
+      { "pubkey": "FdRkXQWdw6yFXqaUqq1kY5GHmSXJr6BCqDygc7Cm8PYB" }, { "pubkey": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin" },
+      { "pubkey": "4kN5Nd8dGsoXkAAwzEHqxAZCNmgTg1KuS4XRCZgXQoXx" }, { "pubkey": "GDFRm8xpGYDtnHNkpkN7ukqhsWxsMxNqLmzt5VpYbUCE" } ] } } }

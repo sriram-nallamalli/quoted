@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quoted: get paid in any Solana token</title>
+  <meta name="description" content="Make an invoice in your own currency. Your customer pays in any Solana token at the live price.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">Quoted</a>
+    <span class="tag">Invoices in your currency, paid in any Solana token</span>
+  </header>
+
+  <main>
+    <!-- Seller: make an invoice -->
+    <section id="create" hidden>
+      <h1>Ask for money in your own currency</h1>
+      <p class="lead">Your customer picks a token they hold. Quoted works out how much of it to send at today's price, and tells you how easy that token is to turn into dollars.</p>
+      <form id="create-form" novalidate>
+        <label>Your Solana wallet address
+          <input id="f-to" name="to" autocomplete="off" spellcheck="false" placeholder="e.g. 7xKX...q9Vb" required>
+        </label>
+        <label>Your name or shop (shown to the customer)
+          <input id="f-label" name="label" maxlength="40" placeholder="Asha's Bakery">
+        </label>
+        <div class="row">
+          <label class="grow">Amount
+            <input id="f-amount" name="amount" inputmode="decimal" placeholder="1500" required>
+          </label>
+          <label>Currency
+            <select id="f-currency" name="currency"></select>
+          </label>
+        </div>
+        <label>What it's for (optional)
+          <input id="f-memo" name="memo" maxlength="80" placeholder="Order #42, two cakes">
+        </label>
+        <fieldset>
+          <legend>Tokens you'll accept</legend>
+          <div id="f-tokens" class="chips"></div>
+          <label class="small">Add another token by its mint address
+            <input id="f-extra" autocomplete="off" spellcheck="false" placeholder="Mint address">
+          </label>
+        </fieldset>
+        <p id="create-error" class="error" role="alert"></p>
+        <button type="submit" class="primary">Make invoice link</button>
+      </form>
+
+      <div id="preview" hidden>
+        <h2>What your customer would send</h2>
+        <table class="preview">
+          <thead><tr><th>Token</th><th>Amount</th><th>Turning it into dollars</th></tr></thead>
+          <tbody id="preview-rows"></tbody>
+        </table>
+        <div class="share">
+          <input id="share-link" readonly aria-label="Invoice link">
+          <button id="copy-link" type="button">Copy link</button>
+          <a id="open-link" class="button" href="#">Open payment page</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer: pay an invoice -->
+    <section id="pay" hidden>
+      <p class="from"><span id="p-label"></span> asks for</p>
+      <p class="big" id="p-fiat"></p>
+      <p class="memo" id="p-memo"></p>
+
+      <h2>Pay with</h2>
+      <div id="p-tokens" class="chips" role="radiogroup" aria-label="Token to pay with"></div>
+
+      <div id="p-quote" hidden>
+        <div class="quote">
+          <div>
+            <p class="send">Send <strong id="q-amount"></strong> <span id="q-symbol"></span></p>
+            <p class="rate" id="q-rate"></p>
+            <p class="timer">Price held for <span id="q-timer">5:00</span></p>
+            <p><a id="q-wallet" class="button primary" href="#">Open in wallet</a></p>
+            <p class="small">Or scan the code with Phantom, Solflare or any Solana Pay wallet.</p>
+          </div>
+          <div id="q-qr" class="qr" aria-label="Solana Pay QR code"></div>
+        </div>
+        <p class="liq" id="q-liq"></p>
+        <ul class="warn" id="q-warn"></ul>
+      </div>
+
+      <div id="p-status" class="status" aria-live="polite"></div>
+      <p id="pay-error" class="error" role="alert"></p>
+    </section>
+  </main>
+
+  <footer>
+    Prices, exchange rates and liquidity from <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>.
+    Payments use <a href="https://docs.solanapay.com" target="_blank" rel="noopener">Solana Pay</a>. Quoted never holds your money.
+  </footer>
+
+  <script src="vendor/qrcode.js"></script>
+  <script type="module">
+    import { start } from "./src/app.js";
+    start(document, window);
+  </script>
+</body>
+</html>

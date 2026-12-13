@@ -1,0 +1,64 @@
+{
+  "rates": {
+    "btc": {
+      "name": "Bitcoin",
+      "unit": "BTC",
+      "value": 1,
+      "type": "crypto"
+    },
+    "eth": {
+      "name": "Ether",
+      "unit": "ETH",
+      "value": 36.856,
+      "type": "crypto"
+    },
+    "sol": {
+      "name": "Solana",
+      "unit": "SOL",
+      "value": 910.892,
+      "type": "crypto"
+    },
+    "usd": {
+      "name": "US Dollar",
+      "unit": "$",
+      "value": 75817.765,
+      "type": "fiat"
+    },
+    "inr": {
+      "name": "Indian Rupee",
+      "unit": "\u20b9",
+      "value": 7255573.761,
+      "type": "fiat"
+    },
+    "eur": {
+      "name": "Euro",
+      "unit": "\u20ac",
+      "value": 65223.37,
+      "type": "fiat"
+    },
+    "gbp": {
+      "name": "British Pound Sterling",
+      "unit": "\u00a3",
+      "value": 56399.471,
+      "type": "fiat"
+    },
+    "ngn": {
+      "name": "Nigerian Naira",
+      "unit": "\u20a6",
+      "value": 104085661.749,
+      "type": "fiat"
+    },
+    "php": {
+      "name": "Philippine Peso",
+      "unit": "\u20b1",
+      "value": 4669881.64,
+      "type": "fiat"
+    },
+    "jpy": {
+      "name": "Japanese Yen",
+      "unit": "\u00a5",
+      "value": 12079021.102,
+      "type": "fiat"
+    }
+  }
+}

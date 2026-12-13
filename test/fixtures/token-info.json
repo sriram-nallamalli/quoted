@@ -1,0 +1,3 @@
+{ "data": { "id": "solana_8J69rbLTzWWgUJziFY8jeu5tDwEPBwUz4pKBMr5rpump", "type": "token",
+  "attributes": { "address": "8J69rbLTzWWgUJziFY8jeu5tDwEPBwUz4pKBMr5rpump", "name": "Wojak", "symbol": "WOJAK", "decimals": 6,
+    "mint_authority": "yes", "freeze_authority": "no", "is_honeypot": "unknown", "gt_score": 72.7 } } }

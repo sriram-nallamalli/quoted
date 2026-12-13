@@ -1,0 +1,13 @@
+{
+  "name": "quoted",
+  "version": "1.0.0",
+  "description": "Invoices in your own currency, paid in any Solana token, priced live with Coingecko data.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node server.js",
+    "test": "node --test test/*.test.js"
+  }
+}
