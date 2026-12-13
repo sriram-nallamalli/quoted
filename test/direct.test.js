@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { directRequest, withDirectFallback } from "../src/direct.js";
+import { directRequest, tokenToSupply, holdingsToTokenAccounts, withDirectFallback } from "../src/direct.js";
 
 test("on-chain Coingecko calls map to GeckoTerminal", () => {
   const [url] = directRequest("/api/cg?path=onchain%2Fnetworks%2Fsolana%2Ftokens%2Fmulti%2FA%2CB&include=top_pools");
@@ -14,7 +14,7 @@ test("plain Coingecko calls map to api.coingecko.com", () => {
 
 test("RPC calls become JSON-RPC to the public endpoint", () => {
   const [url, opts] = directRequest("/api/rpc", { method: "POST", body: JSON.stringify({ method: "getBalance", params: ["x"] }) });
-  assert.equal(url, "https://api.mainnet-beta.solana.com");
+  assert.equal(url, "https://solana-rpc.publicnode.com");
   assert.deepEqual(JSON.parse(opts.body), { jsonrpc: "2.0", id: 1, method: "getBalance", params: ["x"] });
 });
 
@@ -70,4 +70,36 @@ test("gtFetch serves a repeat call from this browser's session cache", async () 
   assert.equal(calls, 1);
   assert.deepEqual(await r.json(), { ok: 1 });
   delete globalThis.sessionStorage;
+});
+
+test("getTransaction asks for parsed, versioned transactions", () => {
+  const [url, opts] = directRequest("/api/rpc", { method: "POST", body: JSON.stringify({ method: "getTransaction", params: ["sig"] }) });
+  assert.equal(url, "https://solana-rpc.publicnode.com");
+  assert.deepEqual(JSON.parse(opts.body).params, ["sig", { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]);
+});
+
+test("wallet token accounts come from Jupiter and keep the RPC shape", async () => {
+  const holdings = { amount: "5", tokens: {
+    MintA: [{ account: "AccA", amount: "700", decimals: 6, programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" }],
+    MintB: [{ account: "AccB", amount: "3", decimals: 9, programId: "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" }],
+  } };
+  const calls = [];
+  const realFetch = async (u) => {
+    calls.push(u);
+    if (u.startsWith("/api")) return new Response("no", { status: 404 });
+    return new Response(JSON.stringify(holdings), { status: 200 });
+  };
+  const f = withDirectFallback(realFetch);
+  const r = await f("/api/rpc", { method: "POST", body: JSON.stringify({ method: "getTokenAccountsByOwner", params: ["Owner1", { programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" }] }) });
+  const j = await r.json();
+  assert.equal(calls[1], "https://lite-api.jup.ag/ultra/v1/holdings/Owner1");
+  assert.equal(j.result.value.length, 1);
+  assert.deepEqual(j.result.value[0].account.data.parsed.info, { mint: "MintA", tokenAmount: { amount: "700", decimals: 6 } });
+});
+
+test("token supply comes from Jupiter's token search", () => {
+  const ok = tokenToSupply([{ id: "M", totalSupply: 1234.5, decimals: 6 }], "M");
+  assert.equal(ok.result.value.uiAmountString, "1234.5");
+  assert.ok(tokenToSupply([{ id: "Other", totalSupply: 1 }], "M").error);
+  assert.ok(holdingsToTokenAccounts({}, null).result.value.length === 0);
 });
