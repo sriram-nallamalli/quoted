@@ -57,9 +57,11 @@ export function withDirectFallback(realFetch) {
 }
 
 // GeckoTerminal's free API allows about 30 calls a minute per visitor. Keep at
-// most two calls in flight, and wait and retry when it answers 429.
+// most two calls in flight, and wait and retry when it answers 429. Its 429
+// answer carries no CORS header, so in a browser it shows up as a failed
+// fetch rather than a 429: both are retried.
 const GT_SLOTS = 2;
-const RETRY_MS = [2000, 5000, 10000];
+const RETRY_MS = [3000, 8000, 15000];
 let gtActive = 0;
 const gtQueue = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -69,7 +71,14 @@ export async function gtFetch(realFetch, target, opts, { retryMs = RETRY_MS, wai
   gtActive++;
   try {
     for (let i = 0; ; i++) {
-      const r = await realFetch(target, opts);
+      let r;
+      try {
+        r = await realFetch(target, opts);
+      } catch (e) {
+        if (i >= retryMs.length) throw e;
+        await wait(retryMs[i]);
+        continue;
+      }
       if (r.status !== 429 || i >= retryMs.length) return r;
       await wait(retryMs[i]);
     }

@@ -50,3 +50,11 @@ test("gtFetch gives up after its retries", async () => {
   assert.equal(r.status, 429);
   assert.equal(calls, 3);
 });
+test("gtFetch retries a fetch that throws, as a 429 without CORS does", async () => {
+  const { gtFetch } = await import("../src/direct.js");
+  let calls = 0;
+  const fake = async () => { if (++calls < 2) throw new TypeError("Failed to fetch"); return { status: 200 }; };
+  const r = await gtFetch(fake, "https://api.geckoterminal.com/api/v2/x", {}, { retryMs: [1, 1], wait: async () => {} });
+  assert.equal(r.status, 200);
+  assert.equal(calls, 2);
+});
