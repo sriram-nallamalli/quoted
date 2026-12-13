@@ -6,8 +6,8 @@ A seller types "₹1,500" and gets a link. The customer opens it, picks a token 
 
 Before the link goes out, the seller also sees, in plain words, how easy each token would be to turn into dollars. So nobody gets paid in a token they can't sell.
 
-- **Live app:** _add your Vercel link here_
-- **Demo video:** _add your video link here_
+- **Live app:** https://sriram-nallamalli.github.io/quoted/
+- **Demo video (80 seconds):** https://sriram-nallamalli.github.io/quoted/docs/demo.mp4
 - Built for the Coingecko x Superteam "Long Tail" hackathon, Consumer track.
 
 | Seller makes an invoice | Customer pays |
