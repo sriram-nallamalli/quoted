@@ -58,3 +58,16 @@ test("gtFetch retries a fetch that throws, as a 429 without CORS does", async ()
   assert.equal(r.status, 200);
   assert.equal(calls, 2);
 });
+test("gtFetch serves a repeat call from this browser's session cache", async () => {
+  const { gtFetch } = await import("../src/direct.js");
+  const mem = new Map();
+  globalThis.sessionStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  let calls = 0;
+  const fake = async () => { calls++; return new Response('{"ok":1}', { status: 200 }); };
+  const url = "https://api.geckoterminal.com/api/v2/cache-test";
+  await gtFetch(fake, url, {});
+  const r = await gtFetch(fake, url, {});
+  assert.equal(calls, 1);
+  assert.deepEqual(await r.json(), { ok: 1 });
+  delete globalThis.sessionStorage;
+});

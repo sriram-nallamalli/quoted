@@ -66,7 +66,32 @@ let gtActive = 0;
 const gtQueue = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Answers are kept for 90 seconds in this browser, so a reload doesn't spend
+// the visitor's rate limit again on the same data.
+const CACHE_MS = 90 * 1000;
+const store = () => {
+  try { return globalThis.sessionStorage ?? null; } catch { return null; }
+};
+function cached(target) {
+  const s = store();
+  if (!s) return null;
+  try {
+    const hit = JSON.parse(s.getItem(`gt:${target}`) ?? "null");
+    if (hit && Date.now() - hit.at < CACHE_MS) {
+      return new Response(hit.body, { status: 200, headers: { "content-type": "application/json" } });
+    }
+  } catch {}
+  return null;
+}
+async function remember(target, r) {
+  const s = store();
+  if (!s || r.status !== 200 || typeof r.clone !== "function") return;
+  try { s.setItem(`gt:${target}`, JSON.stringify({ at: Date.now(), body: await r.clone().text() })); } catch {}
+}
+
 export async function gtFetch(realFetch, target, opts, { retryMs = RETRY_MS, wait = sleep } = {}) {
+  const hit = cached(target);
+  if (hit) return hit;
   if (gtActive >= GT_SLOTS) await new Promise((r) => gtQueue.push(r));
   gtActive++;
   try {
@@ -79,7 +104,10 @@ export async function gtFetch(realFetch, target, opts, { retryMs = RETRY_MS, wai
         await wait(retryMs[i]);
         continue;
       }
-      if (r.status !== 429 || i >= retryMs.length) return r;
+      if (r.status !== 429 || i >= retryMs.length) {
+        await remember(target, r);
+        return r;
+      }
       await wait(retryMs[i]);
     }
   } finally {
