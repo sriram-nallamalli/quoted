@@ -33,3 +33,20 @@ test("uses the server when it answers", async () => {
   const r = await withDirectFallback(fake)("/api/cg?path=exchange_rates");
   assert.equal(r.url, "/api/cg?path=exchange_rates");
 });
+test("gtFetch retries a 429 and returns the next answer", async () => {
+  const { gtFetch } = await import("../src/direct.js");
+  let calls = 0;
+  const fake = async () => ({ status: ++calls < 3 ? 429 : 200 });
+  const r = await gtFetch(fake, "https://api.geckoterminal.com/api/v2/x", {}, { retryMs: [1, 1, 1], wait: async () => {} });
+  assert.equal(r.status, 200);
+  assert.equal(calls, 3);
+});
+
+test("gtFetch gives up after its retries", async () => {
+  const { gtFetch } = await import("../src/direct.js");
+  let calls = 0;
+  const fake = async () => { calls++; return { status: 429 }; };
+  const r = await gtFetch(fake, "https://api.geckoterminal.com/api/v2/x", {}, { retryMs: [1, 1], wait: async () => {} });
+  assert.equal(r.status, 429);
+  assert.equal(calls, 3);
+});
