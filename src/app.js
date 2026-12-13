@@ -1,3 +1,4 @@
+import "./direct.js";
 // Browser UI. All maths lives in quote.js and invoice.js.
 import {
   SOL_MINT, USDC_MINT, isAddress, newReference, fiatList, fiatPerUsd, toUsd, readTokens,

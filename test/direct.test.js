@@ -1,0 +1,35 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { directRequest, withDirectFallback } from "../src/direct.js";
+
+test("on-chain Coingecko calls map to GeckoTerminal", () => {
+  const [url] = directRequest("/api/cg?path=onchain%2Fnetworks%2Fsolana%2Ftokens%2Fmulti%2FA%2CB&include=top_pools");
+  assert.equal(url, "https://api.geckoterminal.com/api/v2/networks/solana/tokens/multi/A,B?include=top_pools");
+});
+
+test("plain Coingecko calls map to api.coingecko.com", () => {
+  const [url] = directRequest("/api/cg?path=exchange_rates");
+  assert.equal(url, "https://api.coingecko.com/api/v3/exchange_rates");
+});
+
+test("RPC calls become JSON-RPC to the public endpoint", () => {
+  const [url, opts] = directRequest("/api/rpc", { method: "POST", body: JSON.stringify({ method: "getBalance", params: ["x"] }) });
+  assert.equal(url, "https://api.mainnet-beta.solana.com");
+  assert.deepEqual(JSON.parse(opts.body), { jsonrpc: "2.0", id: 1, method: "getBalance", params: ["x"] });
+});
+
+test("falls back to direct calls when the host has no API (404)", async () => {
+  const seen = [];
+  const fake = async (u) => { seen.push(u); return u.startsWith("/api") ? { status: 404, ok: false, headers: new Map() } : { status: 200, ok: true, headers: new Map(), url: u }; };
+  const f = withDirectFallback(fake);
+  const r = await f("/api/cg?path=exchange_rates");
+  assert.equal(r.url, "https://api.coingecko.com/api/v3/exchange_rates");
+  await f("/api/cg?path=exchange_rates");
+  assert.equal(seen.filter((u) => u.startsWith("/api")).length, 1, "only probes the server once");
+});
+
+test("uses the server when it answers", async () => {
+  const fake = async (u) => ({ status: 200, ok: true, headers: new Map([["content-type", "application/json"]]), url: u });
+  const r = await withDirectFallback(fake)("/api/cg?path=exchange_rates");
+  assert.equal(r.url, "/api/cg?path=exchange_rates");
+});
